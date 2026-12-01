@@ -6,6 +6,8 @@
 
 [![Deploy with Clawnify](https://app.clawnify.com/deploy-button.svg)](https://app.clawnify.com/deploy?repo=clawnify/OpenListingStudio)
 
+Part of the [Clawnify v1 library](https://www.clawnify.com/v1/amazon-listing-studio?utm_source=github&utm_medium=readme&utm_campaign=OpenListingStudio): working internal apps you add to your workspace and adapt to your business.
+
 **The open-source AI listing studio for e-commerce sellers.** Brand kits, a product library with review ingestion, and a review-grounded **Launch** workflow that generates Amazon-compliant listing copy, a branded product image stack, and A+ content modules — plus directed-edit image tools for product photos. Amazon-first, agent-native, and **BYOK**: it runs on your own model keys, with no credits, no seats, and no lock-in. An open-source alternative to credit-based listing SaaS like Scalable — provided by [Clawnify.com](https://clawnify.com).
 
 ## What it does
