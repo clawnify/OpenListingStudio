@@ -1,23 +1,17 @@
-import { useEffect, type ReactNode } from "react";
-import { BrowserRouter, Routes, Route, NavLink, useLocation, useNavigate } from "react-router-dom";
+import { useEffect } from "react";
+import { BrowserRouter, Routes, Route, useLocation, useNavigate } from "react-router-dom";
 import { AppNav, reportLocation, type AppNavGroup } from "@clawnify/app/client";
-import { Package, Palette, Wand2, Store } from "lucide-react";
 import { BrandKitsView } from "./views/brand-kits";
 import { ProductsView } from "./views/products";
 import { ProductDetailView } from "./views/product-detail";
 import { LaunchDetailView } from "./views/launch-detail";
 import { ToolsView } from "./views/tools";
 
-const NAV = [
-  { to: "/", label: "Products", icon: Package, end: true },
-  { to: "/brands", label: "Brand kits", icon: Palette, end: false },
-  { to: "/tools", label: "Image tools", icon: Wand2, end: false },
-];
-
-// Inside the Clawnify workspace the host draws this navigation in its own
-// sidebar; anywhere else the app's own sidebar below is drawn from it. The app
-// reports its route so a reload reopens the same screen.
-const HOST_NAV: AppNavGroup[] = [
+// One definition of the navigation. <AppNav> paints it as this app's own
+// sidebar when the app runs on its own, and hands it to the Clawnify
+// workspace's sidebar when the app runs inside it. The app reports its route
+// so a reload reopens the same screen.
+const NAV: AppNavGroup[] = [
   {
     items: [
       { id: "products", label: "Products", icon: "package", href: "/", home: true },
@@ -33,7 +27,7 @@ function activeNavId(pathname: string): string {
   return "products";
 }
 
-function HostNav() {
+function Nav() {
   const location = useLocation();
   const navigate = useNavigate();
   useEffect(() => {
@@ -43,59 +37,26 @@ function HostNav() {
     <AppNav
       title="Listing Studio"
       icon="package"
-      groups={HOST_NAV}
+      groups={NAV}
       active={activeNavId(location.pathname)}
       onNavigate={(item) => item.href && navigate(item.href)}
-      standalone={(nav) => <Sidebar card={nav.card} />}
-    />
-  );
-}
-
-function Sidebar({ card }: { card: ReactNode }) {
-  return (
-    <aside className="w-[220px] shrink-0 border-r border-border bg-surface flex flex-col">
-      <div className="h-10 px-4 flex items-center gap-2 border-b border-border">
-        <div className="size-7 rounded-lg bg-foreground flex items-center justify-center">
-          <Store size={15} className="text-background" />
-        </div>
-        <span className="font-semibold text-sm">Listing Studio</span>
-      </div>
-      <nav className="p-3">
-        <div className="text-[11px] font-semibold uppercase tracking-[0.08em] text-muted px-2 py-2">Studio</div>
-        {NAV.map(({ to, label, icon: Icon, end }) => (
-          <NavLink
-            key={to}
-            to={to}
-            end={end}
-            className={({ isActive }) =>
-              `flex items-center gap-2.5 rounded-md px-2.5 py-1.5 text-[13px] mb-0.5 ${
-                isActive ? "bg-sunken text-foreground font-semibold" : "text-muted hover:bg-sunken"
-              }`
-            }
-          >
-            <Icon size={15} />
-            {label}
-          </NavLink>
-        ))}
-      </nav>
-      {card && <div className="mt-auto px-3 pb-3">{card}</div>}
-      <div className="mt-auto p-4 text-[11px] text-faint leading-relaxed">
+    >
+      <p className="text-xs leading-relaxed text-muted">
         OpenListingStudio
         <br />
         BYOK · open source
-      </div>
-    </aside>
+      </p>
+    </AppNav>
   );
 }
 
 export function App() {
   return (
     <BrowserRouter>
-      <div className="min-h-screen flex">
-        <HostNav />
+      <div className="flex h-dvh flex-col md:flex-row">
+        <Nav />
 
-        {/* Content */}
-        <main className="flex-1 min-w-0">
+        <main className="min-h-0 min-w-0 flex-1 overflow-y-auto">
           <Routes>
             <Route path="/" element={<ProductsView />} />
             <Route path="/brands" element={<BrandKitsView />} />

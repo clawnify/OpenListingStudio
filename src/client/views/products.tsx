@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Plus } from "lucide-react";
 import { api, type Product, type BrandKit } from "../api";
-import { Card, Zone, Eyebrow, Chip, PrimaryButton, SecondaryButton, Field, TextInput, PreviewBanner, EmptyState } from "../ui";
+import { Card, Zone, CardTitle, DialogTitle, Chip, PrimaryButton, SecondaryButton, GhostButton, Field, TextInput, PreviewBanner, EmptyState, Skeleton, selectClass } from "../ui";
 
 // Sample rows shown when the library is empty — the "Just a preview" convention.
 const SAMPLE_ROWS = [
@@ -45,9 +45,9 @@ export function ProductsView() {
 
   return (
     <div>
-      <header className="h-10 px-4 border-b border-border bg-surface flex items-center justify-between sticky top-0 z-10">
+      <header className="h-10 px-4 border-b border-border bg-background flex items-center justify-between sticky top-0 z-10">
         <h1 className="text-sm font-semibold">Products</h1>
-        <PrimaryButton className="h-8!" onClick={() => setCreating(true)}>
+        <PrimaryButton onClick={() => setCreating(true)}>
           <Plus size={14} /> Add product
         </PrimaryButton>
       </header>
@@ -58,51 +58,63 @@ export function ProductsView() {
         <Card>
           <Zone first className="!p-0">
             <div className="px-5 pt-5 pb-3">
-              <Eyebrow>
+              <CardTitle>
                 Product library · {empty ? `${SAMPLE_ROWS.length} sample` : `${products?.length ?? 0}`}
-              </Eyebrow>
+              </CardTitle>
             </div>
-            <table className="w-full text-[13px]">
-              <thead>
-                <tr className="bg-sunken text-muted text-[12px] font-semibold tracking-[0.04em] text-left">
-                  <th className="px-5 py-2.5">Product</th>
-                  <th className="px-3 py-2.5">Brand kit</th>
-                  <th className="px-3 py-2.5">ASIN</th>
-                  <th className="px-3 py-2.5 text-right">Reviews</th>
-                  <th className="px-5 py-2.5 text-right">Launches</th>
-                </tr>
-              </thead>
-              <tbody>
-                {empty
-                  ? SAMPLE_ROWS.map((r) => (
-                      <tr key={r.asin} className="border-t border-border text-faint">
-                        <td className="px-5 py-2.5">
-                          {r.name} <Chip className="ml-1">sample</Chip>
-                        </td>
-                        <td className="px-3 py-2.5">—</td>
-                        <td className="px-3 py-2.5 tabular-nums">{r.asin}</td>
-                        <td className="px-3 py-2.5 text-right tabular-nums">{r.reviews}</td>
-                        <td className="px-5 py-2.5 text-right tabular-nums">{r.launches}</td>
-                      </tr>
-                    ))
-                  : (products || []).map((p) => (
-                      <tr
-                        key={p.id}
-                        className="border-t border-border hover:bg-sunken cursor-pointer"
-                        onClick={() => nav(`/products/${p.id}`)}
-                      >
-                        <td className="px-5 py-2.5 font-medium">
-                          {p.name}
-                          {p.category && <span className="ml-2 text-[11px] text-faint">{p.category}</span>}
-                        </td>
-                        <td className="px-3 py-2.5">{kitName(p.brand_kit_id) ? <Chip>{kitName(p.brand_kit_id)}</Chip> : <span className="text-faint">—</span>}</td>
-                        <td className="px-3 py-2.5 tabular-nums text-muted">{p.asin || "—"}</td>
-                        <td className="px-3 py-2.5 text-right tabular-nums">{p.review_count ?? 0}</td>
-                        <td className="px-5 py-2.5 text-right tabular-nums">{p.launch_count ?? 0}</td>
+            <div className="overflow-x-auto">
+              <table className="w-full whitespace-nowrap text-[0.8125rem] leading-5">
+                <thead>
+                  <tr className="border-b border-border text-muted font-medium text-left">
+                    <th className="h-8 px-5 font-medium">Product</th>
+                    <th className="h-8 px-3 font-medium">Brand kit</th>
+                    <th className="h-8 px-3 font-medium">ASIN</th>
+                    <th className="h-8 px-3 font-medium text-right">Reviews</th>
+                    <th className="h-8 px-5 font-medium text-right">Launches</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {products === null &&
+                    Array.from({ length: 4 }, (_, r) => (
+                      <tr key={r} className="h-8 border-b border-rule">
+                        {[0, 1, 2, 3, 4].map((c) => (
+                          <td key={c} className="px-3 first:px-5 last:px-5">
+                            <Skeleton className={`h-2.5 ${c === 0 ? "w-48" : "w-12"} ${c >= 3 ? "ml-auto" : ""}`} />
+                          </td>
+                        ))}
                       </tr>
                     ))}
-              </tbody>
-            </table>
+                  {empty
+                    ? SAMPLE_ROWS.map((r) => (
+                        <tr key={r.asin} className="border-b border-rule text-muted">
+                          <td className="h-8 px-5 py-1.5">
+                            {r.name} <Chip className="ml-1">sample</Chip>
+                          </td>
+                          <td className="h-8 px-3 py-1.5">—</td>
+                          <td className="h-8 px-3 py-1.5 tabular-nums">{r.asin}</td>
+                          <td className="h-8 px-3 py-1.5 text-right tabular-nums">{r.reviews}</td>
+                          <td className="h-8 px-5 py-1.5 text-right tabular-nums">{r.launches}</td>
+                        </tr>
+                      ))
+                    : (products || []).map((p) => (
+                        <tr
+                          key={p.id}
+                          className="border-b border-rule hover:bg-sunken cursor-pointer"
+                          onClick={() => nav(`/products/${p.id}`)}
+                        >
+                          <td className="h-8 px-5 py-1.5 font-medium">
+                            {p.name}
+                            {p.category && <span className="ml-2 text-xs font-normal text-muted">{p.category}</span>}
+                          </td>
+                          <td className="h-8 px-3 py-1.5">{kitName(p.brand_kit_id) ? <Chip>{kitName(p.brand_kit_id)}</Chip> : <span className="text-muted">—</span>}</td>
+                          <td className="h-8 px-3 py-1.5 tabular-nums text-muted">{p.asin || "—"}</td>
+                          <td className="h-8 px-3 py-1.5 text-right tabular-nums">{p.review_count ?? 0}</td>
+                          <td className="h-8 px-5 py-1.5 text-right tabular-nums">{p.launch_count ?? 0}</td>
+                        </tr>
+                      ))}
+                </tbody>
+              </table>
+            </div>
             {empty && (
               <EmptyState action={<SecondaryButton onClick={() => setCreating(true)}><Plus size={14} /> Add your first product</SecondaryButton>}>
                 The rows above are sample data. Add a product, pull in its reviews, and run your first launch.
@@ -113,22 +125,22 @@ export function ProductsView() {
       </div>
 
       {creating && (
-        <div className="fixed inset-0 bg-black/30 z-20 flex items-center justify-center p-4" onClick={() => !busy && setCreating(false)}>
-          <div className="bg-surface rounded-xl border border-border w-full max-w-md p-5" onClick={(e) => e.stopPropagation()}>
-            <Eyebrow>New product</Eyebrow>
+        <div className="fixed inset-0 bg-black/40 z-20 flex items-center justify-center p-4" onClick={() => !busy && setCreating(false)}>
+          <div className="bg-surface rounded-lg shadow-float w-full max-w-md p-5" onClick={(e) => e.stopPropagation()}>
+            <DialogTitle>New product</DialogTitle>
             <div className="space-y-3">
-              <Field label="NAME">
+              <Field label="Name">
                 <TextInput autoFocus placeholder="Insulated Steel Water Bottle 32oz" value={draft.name} onChange={(e) => setDraft({ ...draft, name: e.target.value })} />
               </Field>
-              <Field label="CATEGORY">
+              <Field label="Category">
                 <TextInput placeholder="Kitchen & Dining" value={draft.category} onChange={(e) => setDraft({ ...draft, category: e.target.value })} />
               </Field>
-              <Field label="ASIN (OPTIONAL)">
+              <Field label="ASIN (optional)">
                 <TextInput placeholder="B0XXXXXXXX" value={draft.asin} onChange={(e) => setDraft({ ...draft, asin: e.target.value })} />
               </Field>
-              <Field label="BRAND KIT">
+              <Field label="Brand kit">
                 <select
-                  className="w-full rounded-md border border-border bg-surface px-2.5 h-9 text-[13px]"
+                  className={selectClass}
                   value={draft.brand_kit_id}
                   onChange={(e) => setDraft({ ...draft, brand_kit_id: e.target.value })}
                 >
@@ -142,7 +154,7 @@ export function ProductsView() {
               </Field>
             </div>
             <div className="mt-5 flex justify-end gap-2">
-              <SecondaryButton onClick={() => setCreating(false)}>Cancel</SecondaryButton>
+              <GhostButton onClick={() => setCreating(false)}>Cancel</GhostButton>
               <PrimaryButton busy={busy} disabled={!draft.name.trim()} onClick={create}>
                 Create product
               </PrimaryButton>
