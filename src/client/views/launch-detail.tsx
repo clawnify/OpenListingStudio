@@ -451,20 +451,21 @@ export function LaunchDetailView() {
 
   return (
     <div>
-      <header className="h-14 px-6 border-b border-border bg-surface flex items-center justify-between sticky top-0 z-10">
+      <header className="h-10 px-4 border-b border-border bg-surface flex items-center justify-between sticky top-0 z-10">
         <div className="flex items-center gap-3">
           <Link to={`/products/${launch.product_id}`} className="p-1.5 rounded-md text-muted hover:bg-sunken">
             <ArrowLeft size={16} />
           </Link>
-          <h1 className="text-[20px] font-bold tracking-[-0.01em] capitalize">{launch.kind}</h1>
+          <h1 className="text-sm font-semibold capitalize">{launch.kind}</h1>
           {statusBadge(launch.status)}
           {launch.error && <span className="text-[12px] text-danger truncate max-w-[380px]" title={launch.error}>{launch.error}</span>}
         </div>
         <div className="flex items-center gap-2">
           {launch.status === "ready" && (
-            <SecondaryButton onClick={async () => { await api.markExported(id); load(); }}>Mark exported</SecondaryButton>
+            <SecondaryButton className="h-8!" onClick={async () => { await api.markExported(id); load(); }}>Mark exported</SecondaryButton>
           )}
           <PrimaryButton
+            className="h-8!"
             busy={generating}
             disabled={noModelKey}
             onClick={async () => {
@@ -481,10 +482,10 @@ export function LaunchDetailView() {
       </header>
 
       <div className="p-6 grid gap-5 xl:grid-cols-[340px_1fr] max-w-[1500px]">
-        {/* Left rail: workflow timeline + compare — sticky beneath the 56px
+        {/* Left rail: workflow timeline + compare — sticky beneath the 40px
             header so progress stays in view while the long content column
             scrolls; scrolls internally if taller than the viewport. */}
-        <div className="space-y-5 self-start xl:sticky xl:top-[72px] xl:max-h-[calc(100vh-88px)] xl:overflow-y-auto">
+        <div className="space-y-5 self-start xl:sticky xl:top-[56px] xl:max-h-[calc(100vh-72px)] xl:overflow-y-auto">
           <Card>
             <Zone first>
               <Eyebrow>Agentic workflow</Eyebrow>

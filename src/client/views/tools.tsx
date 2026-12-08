@@ -117,11 +117,11 @@ export function ToolsView() {
 
   return (
     <div className="h-screen flex flex-col">
-      <header className="h-14 shrink-0 px-6 border-b border-border bg-surface flex items-center justify-between">
-        <h1 className="text-[20px] font-bold tracking-[-0.01em]">Image tools</h1>
+      <header className="h-10 shrink-0 px-4 border-b border-border bg-surface flex items-center justify-between">
+        <h1 className="text-sm font-semibold">Image tools</h1>
         <div className="flex items-center gap-2">
           <select
-            className="rounded-md border border-border bg-surface px-2.5 h-9 text-[13px] max-w-[220px]"
+            className="rounded-md border border-border bg-surface px-2.5 h-8 text-[13px] max-w-[220px]"
             value={productId}
             onChange={(e) => useProductPhoto(e.target.value)}
             title="Use a product's main photo"
@@ -133,7 +133,7 @@ export function ToolsView() {
               </option>
             ))}
           </select>
-          <label className="cursor-pointer inline-flex items-center gap-1.5 rounded-md bg-primary text-white text-[13px] font-medium px-3 h-9 hover:bg-primary-hover">
+          <label className="cursor-pointer inline-flex items-center gap-1.5 rounded-md bg-primary text-white text-[13px] font-medium px-3 h-8 hover:bg-primary-hover">
             <input type="file" accept="image/*" className="hidden" onChange={(e) => e.target.files?.[0] && onUpload(e.target.files[0])} />
             {uploading ? <Loader2 size={14} className="animate-spin" /> : <Upload size={14} />}
             {source ? "Replace photo" : "Upload photo"}

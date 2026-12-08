@@ -45,9 +45,9 @@ export function ProductsView() {
 
   return (
     <div>
-      <header className="h-14 px-6 border-b border-border bg-surface flex items-center justify-between sticky top-0 z-10">
-        <h1 className="text-[20px] font-bold tracking-[-0.01em]">Products</h1>
-        <PrimaryButton onClick={() => setCreating(true)}>
+      <header className="h-10 px-4 border-b border-border bg-surface flex items-center justify-between sticky top-0 z-10">
+        <h1 className="text-sm font-semibold">Products</h1>
+        <PrimaryButton className="h-8!" onClick={() => setCreating(true)}>
           <Plus size={14} /> Add product
         </PrimaryButton>
       </header>

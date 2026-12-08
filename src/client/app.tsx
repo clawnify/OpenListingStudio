@@ -54,7 +54,7 @@ function HostNav() {
 function Sidebar({ card }: { card: ReactNode }) {
   return (
     <aside className="w-[220px] shrink-0 border-r border-border bg-surface flex flex-col">
-      <div className="h-14 px-4 flex items-center gap-2 border-b border-border">
+      <div className="h-10 px-4 flex items-center gap-2 border-b border-border">
         <div className="size-7 rounded-lg bg-foreground flex items-center justify-center">
           <Store size={15} className="text-background" />
         </div>

@@ -121,9 +121,9 @@ export function BrandKitsView() {
 
   return (
     <div>
-      <header className="h-14 px-6 border-b border-border bg-surface flex items-center justify-between sticky top-0 z-10">
-        <h1 className="text-[20px] font-bold tracking-[-0.01em]">Brand kits</h1>
-        <PrimaryButton onClick={() => setDraft(emptyDraft())}>
+      <header className="h-10 px-4 border-b border-border bg-surface flex items-center justify-between sticky top-0 z-10">
+        <h1 className="text-sm font-semibold">Brand kits</h1>
+        <PrimaryButton className="h-8!" onClick={() => setDraft(emptyDraft())}>
           <Plus size={14} /> New brand kit
         </PrimaryButton>
       </header>

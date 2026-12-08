@@ -167,15 +167,16 @@ export function ProductDetailView() {
 
   return (
     <div>
-      <header className="h-14 px-6 border-b border-border bg-surface flex items-center justify-between sticky top-0 z-10">
+      <header className="h-10 px-4 border-b border-border bg-surface flex items-center justify-between sticky top-0 z-10">
         <div className="flex items-center gap-3 min-w-0">
           <Link to="/" className="p-1.5 rounded-md text-muted hover:bg-sunken">
             <ArrowLeft size={16} />
           </Link>
-          <h1 className="text-[20px] font-bold tracking-[-0.01em] truncate">{product.name}</h1>
+          <h1 className="text-sm font-semibold truncate">{product.name}</h1>
           {product.asin && <Chip>{product.asin}</Chip>}
         </div>
         <PrimaryButton
+          className="h-8!"
           busy={launchBusy}
           disabled={noModelKey}
           onClick={() => setLaunchModal("launch")}
