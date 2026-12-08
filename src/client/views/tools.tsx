@@ -14,6 +14,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { api, assetUrl, parsePhotos, type Tool, type Asset, type Product, type Health } from "../api";
+import { GhostButton, PrimaryButton, TextInput, Tooltip, primaryButtonClass, secondaryButtonClass, selectClass, viewSelectClass } from "../ui";
 
 const ICONS: Record<string, LucideIcon> = {
   square: Square,
@@ -116,12 +117,12 @@ export function ToolsView() {
   ];
 
   return (
-    <div className="h-screen flex flex-col">
-      <header className="h-14 shrink-0 px-6 border-b border-border bg-surface flex items-center justify-between">
-        <h1 className="text-[20px] font-bold tracking-[-0.01em]">Image tools</h1>
+    <div className="h-full flex flex-col">
+      <header className="h-10 shrink-0 px-4 border-b border-border bg-background flex items-center justify-between">
+        <h1 className="text-sm font-semibold">Image tools</h1>
         <div className="flex items-center gap-2">
           <select
-            className="rounded-md border border-border bg-surface px-2.5 h-9 text-[13px] max-w-[220px]"
+            className={`${viewSelectClass} max-w-[220px]`}
             value={productId}
             onChange={(e) => useProductPhoto(e.target.value)}
             title="Use a product's main photo"
@@ -133,7 +134,7 @@ export function ToolsView() {
               </option>
             ))}
           </select>
-          <label className="cursor-pointer inline-flex items-center gap-1.5 rounded-md bg-primary text-white text-[13px] font-medium px-3 h-9 hover:bg-primary-hover">
+          <label className={`${primaryButtonClass} cursor-pointer`}>
             <input type="file" accept="image/*" className="hidden" onChange={(e) => e.target.files?.[0] && onUpload(e.target.files[0])} />
             {uploading ? <Loader2 size={14} className="animate-spin" /> : <Upload size={14} />}
             {source ? "Replace photo" : "Upload photo"}
@@ -146,7 +147,7 @@ export function ToolsView() {
         <section className="min-h-0 flex flex-col bg-sunken">
           <div className="flex-1 min-h-0 flex items-center justify-center p-6">
             {!selected ? (
-              <label className="cursor-pointer w-full max-w-xl rounded-2xl border-2 border-dashed border-border bg-surface flex flex-col items-center justify-center gap-3 py-24 text-muted hover:border-primary transition-colors">
+              <label className="cursor-pointer w-full max-w-xl rounded-md border border-dashed border-border bg-surface flex flex-col items-center justify-center gap-3 py-24 text-muted hover:border-ring transition-colors">
                 <input type="file" accept="image/*" className="hidden" onChange={(e) => e.target.files?.[0] && onUpload(e.target.files[0])} />
                 {uploading ? <Loader2 className="animate-spin" /> : <Upload />}
                 <span className="text-sm">{uploading ? "Uploading…" : "Upload a product photo (or pick a product above) to begin"}</span>
@@ -154,12 +155,12 @@ export function ToolsView() {
             ) : (
               <div className="relative max-h-full max-w-full">
                 <div className="absolute top-3 left-3 z-10 flex gap-2">
-                  <span className="rounded-full bg-surface/90 backdrop-blur px-3 py-1 text-xs font-medium shadow-sm">{selected.label}</span>
-                  {selected.sub && <span className="rounded-full bg-surface/90 backdrop-blur px-3 py-1 text-xs text-muted shadow-sm">{selected.sub}</span>}
+                  <span className="h-6 rounded-full bg-surface/90 backdrop-blur px-2.5 text-xs font-medium leading-6 shadow-raised">{selected.label}</span>
+                  {selected.sub && <span className="h-6 rounded-full bg-surface/90 backdrop-blur px-2.5 text-xs leading-6 text-muted shadow-raised">{selected.sub}</span>}
                 </div>
-                <img src={selected.url} alt={selected.label} className="max-h-[70vh] max-w-full rounded-xl shadow-lg object-contain" />
+                <img src={selected.url} alt={selected.label} className="max-h-[70vh] max-w-full rounded-md shadow-float object-contain" />
                 {busy && (
-                  <div className="absolute inset-0 rounded-xl bg-black/40 flex items-center justify-center text-white gap-2 text-sm">
+                  <div className="absolute inset-0 rounded-md bg-black/40 flex items-center justify-center text-on-primary gap-2 text-sm">
                     <Loader2 className="animate-spin" size={18} /> Rendering…
                   </div>
                 )}
@@ -170,38 +171,42 @@ export function ToolsView() {
           {selected && (
             <div className="shrink-0 border-t border-border bg-surface">
               {selected.disclaimer && (
-                <div className="px-4 pt-2 text-[11px] text-faint flex items-start gap-1.5">
+                <div className="px-4 pt-2 text-xs text-muted flex items-start gap-1.5">
                   <AlertTriangle size={12} className="shrink-0 mt-0.5" /> {selected.disclaimer}
                 </div>
               )}
               <div className="flex items-center gap-2 px-4 py-2">
-                <a href={selected.url} download className="flex items-center gap-1.5 text-sm rounded-lg border border-border px-3 py-1.5 hover:bg-sunken">
-                  <Download size={15} /> Download
+                <a href={selected.url} download className={secondaryButtonClass}>
+                  <Download size={14} /> Download
                 </a>
                 {selected.url !== source && (
                   <button
                     onClick={() => setSource(selected.url)}
-                    className="flex items-center gap-1.5 text-sm rounded-lg border border-border px-3 py-1.5 hover:bg-sunken"
+                    className={secondaryButtonClass}
                     title="Continue editing from this result"
                   >
-                    <CornerUpLeft size={15} /> Use as source
+                    <CornerUpLeft size={14} /> Use as source
                   </button>
                 )}
                 <div className="ml-auto flex items-center gap-2 overflow-x-auto max-w-[60%]">
                   {strip.map((t) => {
                     const isSel = !!t.url && selected.url === t.url;
-                    const cls = `shrink-0 size-12 rounded-lg overflow-hidden border-2 ${isSel ? "border-primary" : "border-border"}`;
+                    const cls = "media-edge shrink-0 size-12 rounded-sm overflow-hidden";
                     if (t.failed || !t.url) {
                       return (
-                        <div key={t.key} className={`${cls} bg-sunken flex items-center justify-center`} title={`${t.label} — failed`}>
-                          <AlertTriangle size={15} className="text-primary" />
-                        </div>
+                        <Tooltip key={t.key} label={`${t.label} — failed`}>
+                          <div className={`${cls} bg-sunken flex items-center justify-center`} role="img" aria-label={`${t.label} — failed`}>
+                            <AlertTriangle size={15} className="text-danger" />
+                          </div>
+                        </Tooltip>
                       );
                     }
                     return (
-                      <button key={t.key} onClick={() => setSelected({ url: t.url!, label: t.label })} className={cls} title={t.label}>
-                        <img src={t.url} alt={t.label} className="size-full object-cover" />
-                      </button>
+                      <Tooltip key={t.key} label={t.label}>
+                        <button onClick={() => setSelected({ url: t.url!, label: t.label })} className={cls} data-selected={isSel} aria-label={t.label}>
+                          <img src={t.url} alt="" className="size-full object-cover" />
+                        </button>
+                      </Tooltip>
                     );
                   })}
                 </div>
@@ -214,11 +219,11 @@ export function ToolsView() {
         <aside className="min-h-0 border-l border-border bg-surface overflow-y-auto">
           <div className="px-4 py-3 border-b border-border">
             <h2 className="text-sm font-semibold">Directed edits</h2>
-            <p className="text-[11px] text-muted mt-0.5">Applied to the image in the canvas. Also callable by your agent via /api/v1.</p>
+            <p className="text-[0.8125rem] text-muted mt-0.5">Applied to the image in the canvas. Also callable by your agent via /api/v1.</p>
           </div>
           {grouped.map(({ cat, items }) => (
             <div key={cat} className="px-2 py-2">
-              <div className="px-2 py-1 text-[11px] font-semibold uppercase tracking-wide text-faint">{CATEGORY_LABEL[cat]}</div>
+              <div className="section-label px-2 py-1">{CATEGORY_LABEL[cat]}</div>
               {items.map((tool) => {
                 const Icon = ICONS[tool.icon] ?? Sparkles;
                 // FAL-only tools need FAL_API_KEY; every other edit runs on the OpenRouter image model.
@@ -237,16 +242,16 @@ export function ToolsView() {
                           ? "Requires OPENROUTER_API_KEY — set it in the app environment"
                           : tool.description
                     }
-                    className="w-full flex items-start gap-2.5 rounded-lg px-2 py-2 text-left hover:bg-sunken disabled:opacity-40 disabled:cursor-not-allowed"
+                    className="w-full flex items-start gap-2.5 rounded-sm px-2 py-2 text-left hover:bg-sunken disabled:opacity-50 disabled:cursor-not-allowed"
                   >
-                    <Icon size={18} className="text-primary mt-0.5 shrink-0" />
+                    <Icon size={16} className="text-muted mt-0.5 shrink-0" />
                     <span className="min-w-0">
                       <span className="block text-sm font-medium">
                         {tool.label}
-                        {needsFal && <span className="ml-1.5 text-[10px] text-faint font-normal">needs FAL key</span>}
-                        {needsModel && <span className="ml-1.5 text-[10px] text-faint font-normal">needs model key</span>}
+                        {needsFal && <span className="ml-1.5 text-xs text-muted font-normal">needs FAL key</span>}
+                        {needsModel && <span className="ml-1.5 text-xs text-muted font-normal">needs model key</span>}
                       </span>
-                      <span className="block text-[11px] text-muted line-clamp-1">{tool.description}</span>
+                      <span className="block text-[0.8125rem] text-muted line-clamp-1">{tool.description}</span>
                     </span>
                   </button>
                 );
@@ -258,24 +263,24 @@ export function ToolsView() {
 
       {/* Param panel */}
       {active && (
-        <div className="fixed inset-0 bg-black/30 z-20 flex items-end sm:items-center justify-center p-4" onClick={() => !busy && setActive(null)}>
-          <div className="bg-surface rounded-2xl border border-border w-full max-w-md p-5" onClick={(e) => e.stopPropagation()}>
+        <div className="fixed inset-0 bg-black/40 z-20 flex items-end sm:items-center justify-center p-4" onClick={() => !busy && setActive(null)}>
+          <div className="bg-surface rounded-lg shadow-float w-full max-w-md p-5" onClick={(e) => e.stopPropagation()}>
             <div className="flex items-center gap-2">
               {(() => {
                 const Icon = ICONS[active.icon] ?? Sparkles;
-                return <Icon size={18} className="text-primary" />;
+                return <Icon size={16} className="text-muted" />;
               })()}
-              <h3 className="font-semibold">{active.label}</h3>
+              <h2 className="text-[0.9375rem] font-semibold">{active.label}</h2>
             </div>
-            <p className="text-sm text-muted mt-1">{active.description}</p>
+            <p className="mt-1 text-sm text-muted">{active.description}</p>
 
             <div className="mt-4 space-y-3">
               {active.inputs.map((input) => (
                 <div key={input.name}>
-                  <label className="text-xs font-medium text-muted">{input.label}</label>
+                  <label className="section-label block">{input.label}</label>
                   {input.type === "select" ? (
                     <select
-                      className="mt-1 w-full rounded-lg border border-border bg-surface px-3 py-2 text-sm"
+                      className={`mt-1.5 ${selectClass}`}
                       value={params[input.name] ?? ""}
                       onChange={(e) => setParams((p) => ({ ...p, [input.name]: e.target.value }))}
                     >
@@ -286,8 +291,8 @@ export function ToolsView() {
                       ))}
                     </select>
                   ) : (
-                    <input
-                      className="mt-1 w-full rounded-lg border border-border bg-surface px-3 py-2 text-sm"
+                    <TextInput
+                      className="mt-1.5"
                       placeholder={input.placeholder}
                       value={params[input.name] ?? ""}
                       onChange={(e) => setParams((p) => ({ ...p, [input.name]: e.target.value }))}
@@ -299,24 +304,17 @@ export function ToolsView() {
             </div>
 
             {active.disclaimer && (
-              <p className="mt-3 text-[11px] text-faint flex gap-1.5">
+              <p className="mt-3 text-xs text-muted flex gap-1.5">
                 <AlertTriangle size={13} className="shrink-0 mt-0.5" />
                 {active.disclaimer}
               </p>
             )}
 
             <div className="mt-5 flex justify-end gap-2">
-              <button className="px-3 py-2 text-sm text-muted" onClick={() => !busy && setActive(null)}>
-                Cancel
-              </button>
-              <button
-                disabled={!canRun || busy}
-                onClick={runTool}
-                className="px-4 py-2 text-sm rounded-lg bg-primary text-white hover:bg-primary-hover disabled:opacity-50 flex items-center gap-2"
-              >
-                {busy && <Loader2 size={15} className="animate-spin" />}
+              <GhostButton onClick={() => !busy && setActive(null)}>Cancel</GhostButton>
+              <PrimaryButton disabled={!canRun} busy={busy} onClick={runTool}>
                 {busy ? "Rendering…" : "Run"}
-              </button>
+              </PrimaryButton>
             </div>
           </div>
         </div>

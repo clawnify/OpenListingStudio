@@ -30,7 +30,7 @@ import {
   type Product,
   type Health,
 } from "../api";
-import { Card, Zone, Eyebrow, Chip, Badge, PrimaryButton, SecondaryButton, Field, TextInput, TextArea, statusBadge, counter } from "../ui";
+import { Card, Zone, CardTitle, Chip, Badge, PrimaryButton, SecondaryButton, Field, TextInput, TextArea, PageSkeleton, Tooltip, iconButtonClass, secondaryButtonClass, statusBadge, counter } from "../ui";
 
 const EMPTY_COPY: ListingCopy = { title: "", bullets: ["", "", "", "", ""], description: "", backend_keywords: "" };
 
@@ -41,17 +41,19 @@ function bytes(s: string): number {
 function CopyBtn({ text }: { text: string }) {
   const [done, setDone] = useState(false);
   return (
-    <button
-      className="p-1.5 rounded-md text-muted hover:bg-sunken"
-      title="Copy to clipboard"
-      onClick={async () => {
-        await navigator.clipboard.writeText(text);
-        setDone(true);
-        setTimeout(() => setDone(false), 1200);
-      }}
-    >
-      {done ? <Check size={13} strokeWidth={2.5} className="text-success" /> : <Copy size={13} />}
-    </button>
+    <Tooltip label={done ? "Copied" : "Copy to clipboard"}>
+      <button
+        className={iconButtonClass}
+        aria-label="Copy to clipboard"
+        onClick={async () => {
+          await navigator.clipboard.writeText(text);
+          setDone(true);
+          setTimeout(() => setDone(false), 1200);
+        }}
+      >
+        {done ? <Check size={13} strokeWidth={2.5} className="text-success" /> : <Copy size={13} />}
+      </button>
+    </Tooltip>
   );
 }
 
@@ -81,14 +83,14 @@ function ExportButtons({ name, rows }: { name: string; rows: Array<Record<string
   return (
     <div className="flex items-center gap-1">
       <button
-        className="inline-flex items-center gap-1 text-[11px] text-muted hover:text-foreground"
+        className="inline-flex items-center gap-1 text-[0.8125rem] text-muted hover:text-foreground"
         onClick={() => downloadBlob(`${name}.csv`, "text/csv", toCsv(rows))}
       >
-        <Download size={11} /> CSV
+        <Download size={12} /> CSV
       </button>
-      <span className="text-faint text-[11px]">·</span>
+      <span className="text-muted text-[0.8125rem]">·</span>
       <button
-        className="text-[11px] text-muted hover:text-foreground"
+        className="text-[0.8125rem] text-muted hover:text-foreground"
         onClick={() => downloadBlob(`${name}.json`, "application/json", JSON.stringify(rows, null, 2))}
       >
         JSON
@@ -103,7 +105,7 @@ function StepIcon({ status }: { status: LaunchStep["status"] }) {
   if (status === "done") return <CircleCheck size={16} className="text-success" />;
   if (status === "failed") return <CircleX size={16} className="text-danger" />;
   if (status === "active") return <Loader2 size={16} className="animate-spin text-warning" />;
-  return <Circle size={16} className="text-faint" />;
+  return <Circle size={16} className="text-muted" />;
 }
 
 function Timeline({ steps }: { steps: LaunchStep[] }) {
@@ -115,7 +117,7 @@ function Timeline({ steps }: { steps: LaunchStep[] }) {
           <span className="absolute left-0 top-0.5">
             <StepIcon status={s.status} />
           </span>
-          <div className={`text-[13px] font-medium ${s.status === "pending" ? "text-faint" : ""}`}>{s.label}</div>
+          <div className={`text-[13px] font-medium ${s.status === "pending" ? "text-muted" : ""}`}>{s.label}</div>
           {s.meta.length > 0 && (
             <div className="mt-1 flex flex-wrap gap-1">
               {s.meta.map((m) => (
@@ -134,14 +136,14 @@ function Timeline({ steps }: { steps: LaunchStep[] }) {
 function CompareSlider({ before, after }: { before: string; after: string }) {
   const [pos, setPos] = useState(50);
   return (
-    <div className="relative rounded-md overflow-hidden border border-border select-none aspect-square bg-sunken">
+    <div className="media-edge rounded-sm overflow-hidden select-none aspect-square bg-sunken">
       <img src={before} className="absolute inset-0 size-full object-contain" draggable={false} />
       <div className="absolute inset-0" style={{ clipPath: `inset(0 ${100 - pos}% 0 0)` }}>
         <img src={after} className="absolute inset-0 size-full object-contain bg-sunken" draggable={false} />
       </div>
-      <div className="absolute top-0 bottom-0 w-0.5 bg-white shadow" style={{ left: `${pos}%` }} />
-      <span className="absolute top-2 left-2 rounded-full bg-surface/90 px-2 py-0.5 text-[10px] font-semibold tracking-[0.08em]">AFTER</span>
-      <span className="absolute top-2 right-2 rounded-full bg-surface/90 px-2 py-0.5 text-[10px] font-semibold tracking-[0.08em]">BEFORE</span>
+      <div className="absolute top-0 bottom-0 w-0.5 bg-surface shadow-float" style={{ left: `${pos}%` }} />
+      <span className="absolute top-2 left-2 h-5 rounded-full bg-surface/90 px-2 text-xs font-medium leading-5">After</span>
+      <span className="absolute top-2 right-2 h-5 rounded-full bg-surface/90 px-2 text-xs font-medium leading-5">Before</span>
       <input
         type="range"
         min={0}
@@ -151,7 +153,7 @@ function CompareSlider({ before, after }: { before: string; after: string }) {
         className="absolute inset-x-0 bottom-0 top-0 w-full opacity-0 cursor-ew-resize"
         aria-label="Drag to compare before and after"
       />
-      <span className="absolute bottom-1.5 inset-x-0 text-center text-[10px] tracking-[0.08em] text-muted">DRAG TO COMPARE</span>
+      <span className="absolute bottom-1.5 inset-x-0 text-center text-xs text-muted">Drag to compare</span>
     </div>
   );
 }
@@ -169,8 +171,8 @@ function InsightTables({ insights }: { insights: LaunchInsights }) {
   return (
     <Card>
       <Zone first>
-        <div className="flex items-center justify-between">
-          <Eyebrow>Review insights · {insights.review_insights.length}</Eyebrow>
+        <div className="mb-3 flex items-center justify-between">
+          <h2 className="card-title">Review insights · {insights.review_insights.length}</h2>
           <div className="flex items-center gap-3">
             {insights.source === "reviews" ? (
               <Badge tone="success">grounded in reviews</Badge>
@@ -183,15 +185,15 @@ function InsightTables({ insights }: { insights: LaunchInsights }) {
         {insights.review_insights.length === 0 ? (
           <p className="text-[13px] text-muted">No review insights yet.</p>
         ) : (
-          <table className="w-full text-[13px]">
+          <table className="w-full text-[0.8125rem] leading-5">
             <thead>
-              <tr className="text-muted text-[12px] font-semibold tracking-[0.04em] text-left border-b border-border">
-                <th className="py-2 pr-2 w-8">#</th>
-                <th className="py-2 pr-2">Reviews</th>
-                <th className="py-2 pr-2">Review insight</th>
-                <th className="py-2 pr-2">Sentiment</th>
-                <th className="py-2 pr-2">Journey</th>
-                <th className="py-2 text-right">Reliability</th>
+              <tr className="text-muted text-left border-b border-border">
+                <th className="h-8 font-medium pr-2 w-8">#</th>
+                <th className="h-8 font-medium pr-2">Reviews</th>
+                <th className="h-8 font-medium pr-2">Review insight</th>
+                <th className="h-8 font-medium pr-2">Sentiment</th>
+                <th className="h-8 font-medium pr-2">Journey</th>
+                <th className="h-8 font-medium text-right">Reliability</th>
               </tr>
             </thead>
             <tbody>
@@ -199,29 +201,29 @@ function InsightTables({ insights }: { insights: LaunchInsights }) {
                 <>
                   <tr
                     key={i}
-                    className="border-b border-border last:border-b-0 hover:bg-sunken cursor-pointer"
+                    className="border-b border-rule last:border-b-0 hover:bg-sunken cursor-pointer"
                     onClick={() => setOpenQuotes(openQuotes === i ? null : i)}
                     title={r.quotes.length ? "Click to see the verbatim quotes" : undefined}
                   >
-                    <td className="py-2.5 pr-2 text-faint tabular-nums">{i + 1}</td>
-                    <td className="py-2.5 pr-2">
+                    <td className="h-8 py-1.5 pr-2 text-muted tabular-nums">{i + 1}</td>
+                    <td className="h-8 py-1.5 pr-2">
                       <Chip>{r.review_count}x</Chip>
                     </td>
-                    <td className="py-2.5 pr-2 font-medium">{r.insight}</td>
-                    <td className="py-2.5 pr-2">
+                    <td className="h-8 py-1.5 pr-2 font-medium">{r.insight}</td>
+                    <td className="h-8 py-1.5 pr-2">
                       <Badge tone={sentimentTone[r.sentiment]}>{r.sentiment}</Badge>
                     </td>
-                    <td className="py-2.5 pr-2">
+                    <td className="h-8 py-1.5 pr-2">
                       <JourneyBadge j={r.journey} />
                     </td>
-                    <td className="py-2.5 text-right tabular-nums">{r.reliability}%</td>
+                    <td className="h-8 py-1.5 text-right tabular-nums">{r.reliability}%</td>
                   </tr>
                   {openQuotes === i && r.quotes.length > 0 && (
-                    <tr key={`q${i}`} className="border-b border-border last:border-b-0 bg-sunken">
+                    <tr key={`q${i}`} className="border-b border-rule last:border-b-0 bg-sunken">
                       <td />
                       <td colSpan={5} className="py-2 pr-2">
                         {r.quotes.map((q, qi) => (
-                          <p key={qi} className="text-[12px] text-muted italic py-0.5">
+                          <p key={qi} className="text-[0.8125rem] text-muted italic py-0.5">
                             &ldquo;{q}&rdquo;
                           </p>
                         ))}
@@ -237,26 +239,26 @@ function InsightTables({ insights }: { insights: LaunchInsights }) {
 
       {insights.product_features.length > 0 && (
         <Zone>
-          <div className="flex items-center justify-between">
-            <Eyebrow>Product features · {insights.product_features.length}</Eyebrow>
+          <div className="mb-3 flex items-center justify-between">
+            <h2 className="card-title">Product features · {insights.product_features.length}</h2>
             <ExportButtons name="product-features" rows={insights.product_features as unknown as Array<Record<string, unknown>>} />
           </div>
-          <table className="w-full text-[13px]">
+          <table className="w-full text-[0.8125rem] leading-5">
             <thead>
-              <tr className="text-muted text-[12px] font-semibold tracking-[0.04em] text-left border-b border-border">
-                <th className="py-2 pr-2">Product feature</th>
-                <th className="py-2 pr-2">Journey</th>
-                <th className="py-2">Source</th>
+              <tr className="text-muted text-left border-b border-border">
+                <th className="h-8 font-medium pr-2">Product feature</th>
+                <th className="h-8 font-medium pr-2">Journey</th>
+                <th className="h-8 font-medium">Source</th>
               </tr>
             </thead>
             <tbody>
               {insights.product_features.map((f, i) => (
-                <tr key={i} className="border-b border-border last:border-b-0">
-                  <td className="py-2.5 pr-2 font-medium">{f.feature}</td>
-                  <td className="py-2.5 pr-2">
+                <tr key={i} className="border-b border-rule last:border-b-0">
+                  <td className="h-8 py-1.5 pr-2 font-medium">{f.feature}</td>
+                  <td className="h-8 py-1.5 pr-2">
                     <JourneyBadge j={f.journey} />
                   </td>
-                  <td className="py-2.5">
+                  <td className="h-8 py-1.5">
                     <Chip>{f.source}</Chip>
                   </td>
                 </tr>
@@ -268,28 +270,28 @@ function InsightTables({ insights }: { insights: LaunchInsights }) {
 
       {insights.conversion_drivers.length > 0 && (
         <Zone>
-          <div className="flex items-center justify-between">
-            <Eyebrow>Conversion drivers · {insights.conversion_drivers.length}</Eyebrow>
+          <div className="mb-3 flex items-center justify-between">
+            <h2 className="card-title">Conversion drivers · {insights.conversion_drivers.length}</h2>
             <ExportButtons name="conversion-drivers" rows={insights.conversion_drivers as unknown as Array<Record<string, unknown>>} />
           </div>
-          <table className="w-full text-[13px]">
+          <table className="w-full text-[0.8125rem] leading-5">
             <thead>
-              <tr className="text-muted text-[12px] font-semibold tracking-[0.04em] text-left border-b border-border">
-                <th className="py-2 pr-2 w-20">Relevance</th>
-                <th className="py-2 pr-2">Conversion driver</th>
-                <th className="py-2 pr-2">Kind</th>
-                <th className="py-2">Journey</th>
+              <tr className="text-muted text-left border-b border-border">
+                <th className="h-8 font-medium pr-2 w-20">Relevance</th>
+                <th className="h-8 font-medium pr-2">Conversion driver</th>
+                <th className="h-8 font-medium pr-2">Kind</th>
+                <th className="h-8 font-medium">Journey</th>
               </tr>
             </thead>
             <tbody>
               {insights.conversion_drivers.map((d, i) => (
-                <tr key={i} className="border-b border-border last:border-b-0">
-                  <td className="py-2.5 pr-2 tabular-nums text-muted">#{d.relevance}</td>
-                  <td className="py-2.5 pr-2 font-medium">{d.driver}</td>
-                  <td className="py-2.5 pr-2">
+                <tr key={i} className="border-b border-rule last:border-b-0">
+                  <td className="h-8 py-1.5 pr-2 tabular-nums text-muted">#{d.relevance}</td>
+                  <td className="h-8 py-1.5 pr-2 font-medium">{d.driver}</td>
+                  <td className="h-8 py-1.5 pr-2">
                     <Badge tone={d.kind === "driver" ? "success" : "danger"}>{d.kind}</Badge>
                   </td>
-                  <td className="py-2.5">
+                  <td className="h-8 py-1.5">
                     <JourneyBadge j={d.journey} />
                   </td>
                 </tr>
@@ -428,7 +430,7 @@ export function LaunchDetailView() {
     }
   }
 
-  if (!launch) return <div className="p-6 text-[13px] text-muted">Loading…</div>;
+  if (!launch) return <PageSkeleton />;
 
   const insights = parseInsights(launch.insights);
   const steps = parseJson<LaunchStep[]>(launch.steps, []);
@@ -451,14 +453,16 @@ export function LaunchDetailView() {
 
   return (
     <div>
-      <header className="h-14 px-6 border-b border-border bg-surface flex items-center justify-between sticky top-0 z-10">
-        <div className="flex items-center gap-3">
-          <Link to={`/products/${launch.product_id}`} className="p-1.5 rounded-md text-muted hover:bg-sunken">
-            <ArrowLeft size={16} />
-          </Link>
-          <h1 className="text-[20px] font-bold tracking-[-0.01em] capitalize">{launch.kind}</h1>
+      <header className="h-10 px-4 border-b border-border bg-background flex items-center justify-between sticky top-0 z-10">
+        <div className="flex items-center gap-2 min-w-0">
+          <Tooltip label="Product">
+            <Link to={`/products/${launch.product_id}`} className={iconButtonClass} aria-label="Back to the product">
+              <ArrowLeft size={16} />
+            </Link>
+          </Tooltip>
+          <h1 className="text-sm font-semibold capitalize">{launch.kind}</h1>
           {statusBadge(launch.status)}
-          {launch.error && <span className="text-[12px] text-danger truncate max-w-[380px]" title={launch.error}>{launch.error}</span>}
+          {launch.error && <span className="text-[0.8125rem] text-danger truncate max-w-[380px]" title={launch.error}>{launch.error}</span>}
         </div>
         <div className="flex items-center gap-2">
           {launch.status === "ready" && (
@@ -481,13 +485,13 @@ export function LaunchDetailView() {
       </header>
 
       <div className="p-6 grid gap-5 xl:grid-cols-[340px_1fr] max-w-[1500px]">
-        {/* Left rail: workflow timeline + compare — sticky beneath the 56px
+        {/* Left rail: workflow timeline + compare — sticky beneath the 40px
             header so progress stays in view while the long content column
             scrolls; scrolls internally if taller than the viewport. */}
-        <div className="space-y-5 self-start xl:sticky xl:top-[72px] xl:max-h-[calc(100vh-88px)] xl:overflow-y-auto">
+        <div className="space-y-5 self-start xl:sticky xl:top-[56px] xl:max-h-[calc(100vh-72px)] xl:overflow-y-auto">
           <Card>
             <Zone first>
-              <Eyebrow>Agentic workflow</Eyebrow>
+              <CardTitle>Agentic workflow</CardTitle>
               {steps.length ? (
                 <Timeline steps={steps} />
               ) : (
@@ -499,7 +503,7 @@ export function LaunchDetailView() {
           {showCompare && (
             <Card>
               <Zone first>
-                <Eyebrow>Before / after</Eyebrow>
+                <CardTitle>Before / after</CardTitle>
                 <CompareSlider before={`/api/uploads/${beforePhoto!.r2_key}`} after={assetUrl(afterAsset!)!} />
               </Zone>
             </Card>
@@ -512,22 +516,22 @@ export function LaunchDetailView() {
           {/* Copy editor */}
           <Card>
             <Zone first>
-              <div className="flex items-center justify-between">
-                <Eyebrow>Listing copy</Eyebrow>
+              <div className="mb-3 flex items-center justify-between">
+                <h2 className="card-title">Listing copy</h2>
                 <div className="flex items-center gap-1">
                   <CopyBtn text={fullText} />
-                  <span className="text-[11px] text-faint">copy all</span>
+                  <span className="text-[0.8125rem] text-muted">copy all</span>
                 </div>
               </div>
               <div className="space-y-4">
-                <Field label="TITLE" meta={counter(copy.title.length, 200)}>
+                <Field label="Title" meta={counter(copy.title.length, 200)}>
                   <div className="flex gap-1 items-center">
                     <TextInput value={copy.title} onChange={(e) => editCopy({ ...copy, title: e.target.value })} />
                     <CopyBtn text={copy.title} />
                   </div>
                 </Field>
                 {copy.bullets.map((b, i) => (
-                  <Field key={i} label={`BULLET ${i + 1}`} meta={counter(b.length, 250)}>
+                  <Field key={i} label={`Bullet ${i + 1}`} meta={counter(b.length, 250)}>
                     <div className="flex gap-1 items-start">
                       <TextArea
                         rows={2}
@@ -538,13 +542,13 @@ export function LaunchDetailView() {
                     </div>
                   </Field>
                 ))}
-                <Field label="DESCRIPTION" meta={counter(copy.description.length, 2000)}>
+                <Field label="Description" meta={counter(copy.description.length, 2000)}>
                   <div className="flex gap-1 items-start">
                     <TextArea rows={6} value={copy.description} onChange={(e) => editCopy({ ...copy, description: e.target.value })} />
                     <CopyBtn text={copy.description} />
                   </div>
                 </Field>
-                <Field label="BACKEND KEYWORDS" meta={counter(bytes(copy.backend_keywords), 249, " bytes")}>
+                <Field label="Backend keywords" meta={counter(bytes(copy.backend_keywords), 249, " bytes")}>
                   <div className="flex gap-1 items-start">
                     <TextArea rows={2} value={copy.backend_keywords} onChange={(e) => editCopy({ ...copy, backend_keywords: e.target.value })} />
                     <CopyBtn text={copy.backend_keywords} />
@@ -555,7 +559,7 @@ export function LaunchDetailView() {
                 <SecondaryButton busy={saving} onClick={saveCopy}>
                   Save copy
                 </SecondaryButton>
-                {saveMsg && <span className="text-[12px] text-muted">{saveMsg}</span>}
+                {saveMsg && <span className="text-[0.8125rem] text-muted">{saveMsg}</span>}
               </div>
             </Zone>
           </Card>
@@ -563,16 +567,15 @@ export function LaunchDetailView() {
           {/* Image stack */}
           <Card>
             <Zone first>
-              <div className="flex items-center justify-between">
-                <Eyebrow>
+              <div className="mb-3 flex items-center justify-between">
+                <h2 className="card-title">
                   Image stack · {doneCount} / {assets.length} rendered
-                </Eyebrow>
+                </h2>
                 <div className="flex gap-2">
-                  <Link to="/tools" className="inline-flex items-center gap-1.5 rounded-md bg-surface border border-border text-[13px] font-medium px-3 h-8 hover:bg-sunken">
+                  <Link to="/tools" className={secondaryButtonClass}>
                     <Wand2 size={13} /> Directed edits
                   </Link>
                   <SecondaryButton
-                    className="h-8"
                     busy={rendering.size > 0}
                     disabled={assets.length === 0 || generating}
                     onClick={renderAll}
@@ -588,28 +591,28 @@ export function LaunchDetailView() {
                     : "The image stack is planned during generation — regenerate to create it."}
                 </p>
               ) : (
-                <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 mt-1">
+                <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
                   {assets.map((a) => {
                     const url = assetUrl(a);
                     const busy = rendering.has(a.id) || a.status === "rendering";
                     const qa = parseJson<AssetQa | null>(a.qa, null);
                     return (
-                      <div key={a.id} className="rounded-md border border-border overflow-hidden">
+                      <div key={a.id} className="media-edge rounded-md overflow-hidden">
                         <div className="aspect-square bg-sunken flex items-center justify-center relative">
                           {url ? (
                             <img src={url} className="size-full object-contain" />
                           ) : (
-                            <ImageIcon size={22} className="text-faint" />
+                            <ImageIcon size={22} className="text-muted" />
                           )}
                           {busy && (
                             <div className="absolute inset-0 bg-black/30 flex items-center justify-center">
-                              <Loader2 size={18} className="animate-spin text-white" />
+                              <Loader2 size={18} className="animate-spin text-on-primary" />
                             </div>
                           )}
                         </div>
                         <div className="px-3 py-2 border-t border-border">
                           <div className="flex items-center justify-between gap-2">
-                            <span className="text-[12px] font-semibold truncate">
+                            <span className="text-[0.8125rem] font-medium truncate">
                               {a.template_id === "main_image" ? "Main image concept" : a.template_id.replace(/^tool:/, "").replace(/_/g, " ")}
                             </span>
                             {statusBadge(a.status)}
@@ -625,14 +628,15 @@ export function LaunchDetailView() {
                             </div>
                             <div className="flex items-center gap-1">
                               {url && (
-                                <a href={url} download className="text-[11px] text-muted hover:underline">
+                                <a href={url} download className="text-[0.8125rem] text-muted hover:underline">
                                   download
                                 </a>
                               )}
                               {a.status === "done" && (
                                 <button
-                                  className="p-1 rounded text-muted hover:bg-sunken disabled:opacity-40"
+                                  className={`${iconButtonClass} size-6! disabled:opacity-40`}
                                   title="Vision QA — check the render against the brand + copy"
+                                  aria-label="Vision QA"
                                   disabled={qaBusy.has(a.id)}
                                   onClick={() => runQa(a)}
                                 >
@@ -640,8 +644,9 @@ export function LaunchDetailView() {
                                 </button>
                               )}
                               <button
-                                className="p-1 rounded text-muted hover:bg-sunken disabled:opacity-40"
+                                className={`${iconButtonClass} size-6! disabled:opacity-40`}
                                 title={a.status === "done" ? "Re-render" : "Render"}
+                                aria-label={a.status === "done" ? "Re-render" : "Render"}
                                 disabled={busy || generating}
                                 onClick={() => renderOne(a)}
                               >
@@ -650,12 +655,12 @@ export function LaunchDetailView() {
                             </div>
                           </div>
                           {qa?.status === "fail" && qa.issues.length > 0 && (
-                            <p className="mt-1 text-[11px] text-danger leading-snug" title={qa.issues.join("\n")}>
+                            <p className="mt-1 text-xs text-danger leading-snug" title={qa.issues.join("\n")}>
                               {qa.issues[0]}
                             </p>
                           )}
                           {a.error && (
-                            <p className="mt-1 text-[11px] text-danger leading-snug" title={a.error}>
+                            <p className="mt-1 text-xs text-danger leading-snug" title={a.error}>
                               {a.error.slice(0, 120)}
                             </p>
                           )}

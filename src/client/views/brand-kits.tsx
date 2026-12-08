@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Plus, Trash2, Pencil, Upload, X } from "lucide-react";
 import { api, parseJson, parseTone, type BrandKit, type BrandColors, type BrandFonts } from "../api";
-import { Card, Zone, Eyebrow, Chip, PrimaryButton, SecondaryButton, Field, TextInput, TextArea, EmptyState } from "../ui";
+import { Card, Zone, DialogTitle, SectionLabel, Chip, PrimaryButton, SecondaryButton, GhostButton, Field, TextInput, TextArea, EmptyState, Skeleton, Tooltip, iconButtonClass } from "../ui";
 
 const DEFAULT_COLORS: Required<BrandColors> = { primary: "#1A202C", secondary: "#475569", accent: "#DD5164", background: "#F8F9FA" };
 const DEFAULT_FONTS: Required<BrandFonts> = { heading: "Inter", body: "Inter" };
@@ -45,15 +45,15 @@ function VoiceChipsEditor({ tone, onChange }: { tone: string[]; onChange: (t: st
     <div>
       <div className="flex flex-wrap gap-1.5">
         {tone.map((t) => (
-          <span key={t} className="inline-flex items-center gap-1 rounded-md bg-sunken border border-border px-2 py-1 text-[12px]">
+          <span key={t} className="inline-flex h-7 items-center gap-1 rounded-sm bg-sunken px-2 text-[0.8125rem]">
             {t}
-            <button className="text-faint hover:text-danger" onClick={() => onChange(tone.filter((x) => x !== t))}>
+            <button className="text-muted hover:text-danger" aria-label={`Remove ${t}`} onClick={() => onChange(tone.filter((x) => x !== t))}>
               <X size={11} />
             </button>
           </span>
         ))}
         <input
-          className="rounded-md border border-border bg-surface px-2 h-7 text-[12px] w-28 placeholder:text-faint focus:outline-none focus:border-[#2563EB]"
+          className="h-7 w-28 rounded-sm bg-surface px-2 text-[0.8125rem] shadow-edge transition-shadow placeholder:text-faint focus:shadow-[inset_0_0_0_1px_var(--ring),0_0_0_3px_var(--ring-halo)] focus:outline-none"
           placeholder="add trait ⏎"
           value={input}
           onChange={(e) => setInput(e.target.value)}
@@ -68,7 +68,7 @@ function VoiceChipsEditor({ tone, onChange }: { tone: string[]; onChange: (t: st
       </div>
       <div className="mt-2 flex flex-wrap gap-1">
         {SUGGESTED_VOICES.filter((s) => !tone.includes(s)).map((s) => (
-          <button key={s} className="text-[11px] text-faint hover:text-foreground" onClick={() => add(s)}>
+          <button key={s} className="text-[0.8125rem] text-muted hover:text-foreground" onClick={() => add(s)}>
             +{s}
           </button>
         ))}
@@ -121,8 +121,8 @@ export function BrandKitsView() {
 
   return (
     <div>
-      <header className="h-14 px-6 border-b border-border bg-surface flex items-center justify-between sticky top-0 z-10">
-        <h1 className="text-[20px] font-bold tracking-[-0.01em]">Brand kits</h1>
+      <header className="h-10 px-4 border-b border-border bg-background flex items-center justify-between sticky top-0 z-10">
+        <h1 className="text-sm font-semibold">Brand kits</h1>
         <PrimaryButton onClick={() => setDraft(emptyDraft())}>
           <Plus size={14} /> New brand kit
         </PrimaryButton>
@@ -141,6 +141,16 @@ export function BrandKitsView() {
         )}
 
         <div className="grid gap-4 lg:grid-cols-2">
+          {kits === null &&
+            [0, 1].map((i) => (
+              <Card key={i}>
+                <Zone first className="space-y-3">
+                  <Skeleton className="h-3 w-40" />
+                  <Skeleton className="h-2.5 w-64" />
+                  <Skeleton className="h-2.5 w-52" />
+                </Zone>
+              </Card>
+            ))}
           {(kits || []).map((k) => {
             const d = toDraft(k);
             const mood = parseJson<string[]>(k.mood_board_r2_keys, []);
@@ -148,45 +158,46 @@ export function BrandKitsView() {
             return (
               <Card key={k.id}>
                 <Zone first>
-                  <div className="flex items-start justify-between gap-2">
-                    <div>
-                      <Eyebrow>Brand</Eyebrow>
-                      <div className="text-[15px] font-semibold">{k.name}</div>
-                    </div>
+                  <div className="flex items-center justify-between gap-2">
+                    <h2 className="card-title">{k.name}</h2>
                     <div className="flex gap-1">
-                      <button className="p-1.5 rounded-md text-muted hover:bg-sunken" title="Edit" onClick={() => setDraft(d)}>
-                        <Pencil size={14} />
-                      </button>
-                      <button
-                        className="p-1.5 rounded-md text-danger hover:bg-danger-tint"
-                        title="Delete"
-                        onClick={async () => {
-                          await api.deleteBrandKit(k.id);
-                          reload();
-                        }}
-                      >
-                        <Trash2 size={14} />
-                      </button>
+                      <Tooltip label="Edit">
+                        <button className={iconButtonClass} aria-label={`Edit ${k.name}`} onClick={() => setDraft(d)}>
+                          <Pencil size={14} />
+                        </button>
+                      </Tooltip>
+                      <Tooltip label="Delete">
+                        <button
+                          className={`${iconButtonClass} hover:bg-danger-tint! hover:text-danger!`}
+                          aria-label={`Delete ${k.name}`}
+                          onClick={async () => {
+                            await api.deleteBrandKit(k.id);
+                            reload();
+                          }}
+                        >
+                          <Trash2 size={14} />
+                        </button>
+                      </Tooltip>
                     </div>
                   </div>
                 </Zone>
 
                 <Zone className="grid grid-cols-2 gap-5">
                   <div>
-                    <Eyebrow>Typography</Eyebrow>
+                    <SectionLabel>Typography</SectionLabel>
                     <div className="text-[34px] leading-none font-bold" style={{ fontFamily: `'${d.fonts.heading}', sans-serif` }}>
                       Aa
                     </div>
                     <p className="mt-2 text-[13px] text-muted" style={{ fontFamily: `'${d.fonts.body}', sans-serif` }}>
                       The quick brown fox jumps.
                     </p>
-                    <p className="mt-2 text-[10px] tracking-[0.1em] text-faint uppercase">
+                    <p className="mt-2 text-xs text-muted">
                       Display + Body · {d.fonts.heading}
                       {d.fonts.body !== d.fonts.heading ? ` / ${d.fonts.body}` : ""}
                     </p>
                   </div>
                   <div>
-                    <Eyebrow>Brand voice</Eyebrow>
+                    <SectionLabel>Brand voice</SectionLabel>
                     {d.tone.length ? (
                       <div className="flex flex-wrap gap-1.5">
                         {d.tone.map((t) => (
@@ -194,18 +205,18 @@ export function BrandKitsView() {
                         ))}
                       </div>
                     ) : (
-                      <p className="text-[12px] text-faint">No voice traits set.</p>
+                      <p className="text-xs text-muted">No voice traits set.</p>
                     )}
-                    <p className="mt-2 text-[10px] tracking-[0.1em] text-faint uppercase">Tone · locked</p>
+                    <p className="mt-2 text-xs text-muted">Tone · locked</p>
                   </div>
                 </Zone>
 
                 <Zone className="grid grid-cols-2 gap-5">
                   <div>
-                    <div className="flex items-center justify-between">
-                      <Eyebrow>Mood board</Eyebrow>
+                    <div className="mb-2 flex items-baseline justify-between">
+                      <div className="section-label">Mood board</div>
                       <button
-                        className="text-[11px] text-muted hover:text-foreground inline-flex items-center gap-1"
+                        className="text-[0.8125rem] text-muted hover:text-foreground inline-flex items-center gap-1"
                         onClick={() => {
                           moodRef.current?.setAttribute("data-kit", k.id);
                           moodRef.current?.click();
@@ -217,10 +228,11 @@ export function BrandKitsView() {
                     {mood.length ? (
                       <div className="grid grid-cols-3 gap-1.5">
                         {mood.map((m) => (
-                          <div key={m} className="group relative aspect-square rounded overflow-hidden border border-border">
+                          <div key={m} className="media-edge group aspect-square rounded-xs overflow-hidden">
                             <img src={`/api/uploads/${m}`} className="size-full object-cover" />
                             <button
-                              className="absolute top-0.5 right-0.5 size-4 rounded-full bg-surface/90 text-muted hover:text-danger items-center justify-center hidden group-hover:flex"
+                              aria-label="Remove from the mood board"
+                              className="absolute top-0.5 right-0.5 z-10 size-4 rounded-full bg-surface/90 text-muted hover:text-danger items-center justify-center hidden group-hover:flex"
                               onClick={async () => {
                                 await api.deleteMoodBoard(k.id, m);
                                 reload();
@@ -232,23 +244,23 @@ export function BrandKitsView() {
                         ))}
                       </div>
                     ) : (
-                      <p className="text-[12px] text-faint">Pin inspiration images.</p>
+                      <p className="text-xs text-muted">Pin inspiration images.</p>
                     )}
-                    <p className="mt-2 text-[10px] tracking-[0.1em] text-faint uppercase">Inspiration · pinned</p>
+                    <p className="mt-2 text-xs text-muted">Inspiration · pinned</p>
                   </div>
                   <div>
-                    <Eyebrow>Brand colors</Eyebrow>
+                    <SectionLabel>Brand colors</SectionLabel>
                     <div className="flex flex-wrap gap-2">
                       {swatches.map((c, i) => (
                         <div
                           key={`${c}${i}`}
-                          className="size-9 rounded-full border border-border"
+                          className="size-9 rounded-full shadow-edge"
                           style={{ background: c }}
                           title={c}
                         />
                       ))}
                     </div>
-                    <p className="mt-2 text-[10px] tracking-[0.1em] text-faint uppercase">Palette · hex</p>
+                    <p className="mt-2 text-xs text-muted">Palette · hex</p>
                   </div>
                 </Zone>
               </Card>
@@ -272,11 +284,11 @@ export function BrandKitsView() {
 
       {/* Editor */}
       {draft && (
-        <div className="fixed inset-0 bg-black/30 z-20 flex items-center justify-center p-4" onClick={() => !busy && setDraft(null)}>
-          <div className="bg-surface rounded-xl border border-border w-full max-w-lg max-h-[90vh] overflow-y-auto" onClick={(e) => e.stopPropagation()}>
+        <div className="fixed inset-0 bg-black/40 z-20 flex items-center justify-center p-4" onClick={() => !busy && setDraft(null)}>
+          <div className="bg-surface rounded-lg shadow-float w-full max-w-lg max-h-[90vh] overflow-y-auto" onClick={(e) => e.stopPropagation()}>
             <div className="p-5 border-b border-border">
-              <Eyebrow>{draft.id ? "Edit brand kit" : "New brand kit"}</Eyebrow>
-              <Field label="NAME">
+              <DialogTitle>{draft.id ? "Edit brand kit" : "New brand kit"}</DialogTitle>
+              <Field label="Name">
                 <TextInput
                   value={draft.name}
                   autoFocus
@@ -286,16 +298,16 @@ export function BrandKitsView() {
               </Field>
             </div>
             <div className="p-5 border-b border-border">
-              <Eyebrow>Colors</Eyebrow>
+              <h3 className="mb-3 text-sm font-semibold">Colors</h3>
               <div className="grid grid-cols-2 gap-3">
                 {(["primary", "secondary", "accent", "background"] as const).map((c) => (
-                  <Field key={c} label={c.toUpperCase()}>
+                  <Field key={c} label={c[0].toUpperCase() + c.slice(1)}>
                     <div className="flex gap-2">
                       <input
                         type="color"
                         value={draft.colors[c]}
                         onChange={(e) => setDraft({ ...draft, colors: { ...draft.colors, [c]: e.target.value } })}
-                        className="h-9 w-10 rounded-md border border-border bg-surface cursor-pointer"
+                        className="h-8 w-10 shrink-0 cursor-pointer rounded-sm bg-surface p-1 shadow-edge"
                       />
                       <TextInput
                         value={draft.colors[c]}
@@ -306,13 +318,14 @@ export function BrandKitsView() {
                 ))}
               </div>
               <div className="mt-3">
-                <Field label="EXTRA PALETTE (OPTIONAL)">
+                <Field label="Extra palette (optional)">
                   <div className="flex flex-wrap items-center gap-2">
                     {draft.palette.map((c, i) => (
                       <span key={`${c}${i}`} className="relative group">
-                        <span className="block size-8 rounded-full border border-border" style={{ background: c }} title={c} />
+                        <span className="block size-8 rounded-full shadow-edge" style={{ background: c }} title={c} />
                         <button
-                          className="absolute -top-1 -right-1 size-4 rounded-full bg-surface border border-border text-muted hover:text-danger items-center justify-center hidden group-hover:flex"
+                          aria-label={`Remove ${c}`}
+                          className="absolute -top-1 -right-1 size-4 rounded-full bg-surface shadow-raised text-muted hover:text-danger items-center justify-center hidden group-hover:flex"
                           onClick={() => setDraft({ ...draft, palette: draft.palette.filter((_, j) => j !== i) })}
                         >
                           <X size={9} />
@@ -321,7 +334,7 @@ export function BrandKitsView() {
                     ))}
                     <input
                       type="color"
-                      className="h-8 w-9 rounded-md border border-border bg-surface cursor-pointer"
+                      className="h-8 w-9 cursor-pointer rounded-sm bg-surface p-1 shadow-edge"
                       title="Add a palette color"
                       onChange={(e) => setDraft({ ...draft, palette: [...draft.palette, e.target.value] })}
                     />
@@ -330,16 +343,16 @@ export function BrandKitsView() {
               </div>
             </div>
             <div className="p-5 border-b border-border">
-              <Eyebrow>Fonts (web-safe or Google Fonts)</Eyebrow>
+              <h3 className="mb-3 text-sm font-semibold">Fonts (web-safe or Google Fonts)</h3>
               <div className="grid grid-cols-2 gap-3">
-                <Field label="HEADING">
+                <Field label="Heading">
                   <TextInput
                     value={draft.fonts.heading}
                     placeholder="Poppins"
                     onChange={(e) => setDraft({ ...draft, fonts: { ...draft.fonts, heading: e.target.value } })}
                   />
                 </Field>
-                <Field label="BODY">
+                <Field label="Body">
                   <TextInput
                     value={draft.fonts.body}
                     placeholder="Inter"
@@ -350,10 +363,10 @@ export function BrandKitsView() {
             </div>
             <div className="p-5">
               <div className="space-y-4">
-                <Field label="BRAND VOICE">
+                <Field label="Brand voice">
                   <VoiceChipsEditor tone={draft.tone} onChange={(tone) => setDraft({ ...draft, tone })} />
                 </Field>
-                <Field label="NOTES">
+                <Field label="Notes">
                   <TextArea
                     rows={2}
                     value={draft.notes}
@@ -363,7 +376,7 @@ export function BrandKitsView() {
                 </Field>
               </div>
               <div className="mt-5 flex justify-end gap-2">
-                <SecondaryButton onClick={() => setDraft(null)}>Cancel</SecondaryButton>
+                <GhostButton onClick={() => setDraft(null)}>Cancel</GhostButton>
                 <PrimaryButton busy={busy} disabled={!draft.name.trim()} onClick={save}>
                   {draft.id ? "Save changes" : "Create kit"}
                 </PrimaryButton>
