@@ -7,7 +7,7 @@
     },
     {
       "name": "listing-copy",
-      "caption": "The listing copy written from those insights: five bullets, the description and backend keywords, each with its length limit.",
+      "caption": "The listing copy written from those insights: the title, five bullets and the description, each with its length limit.",
       "path": "/launches/sample-launch-bottle",
       "steps": [
         {
@@ -16,7 +16,7 @@
               "x": 1000,
               "y": 500
             },
-            "by": 1100
+            "by": 750
           }
         }
       ]
