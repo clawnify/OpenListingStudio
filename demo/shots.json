@@ -1,0 +1,99 @@
+{
+  "shots": [
+    {
+      "name": "launch",
+      "caption": "A launch for one product: what buyers say in their reviews, each insight with its sentiment, journey stage and reliability.",
+      "path": "/launches/sample-launch-bottle"
+    },
+    {
+      "name": "listing-copy",
+      "caption": "The listing copy written from those insights: the title, five bullets and the description, each with its length limit.",
+      "path": "/launches/sample-launch-bottle",
+      "steps": [
+        {
+          "scroll": {
+            "over": {
+              "x": 1000,
+              "y": 500
+            },
+            "by": 750
+          }
+        }
+      ]
+    },
+    {
+      "name": "product",
+      "caption": "A product's reviews, imported from a paste or a CSV, beside its details, features and launches.",
+      "steps": [
+        {
+          "click": {
+            "text": "Northlight Trail Bottle 750 ml"
+          }
+        }
+      ]
+    },
+    {
+      "name": "brand-kit",
+      "caption": "A brand kit: typography, brand voice and colors that every generated listing follows.",
+      "steps": [
+        {
+          "click": {
+            "text": "Brand kits",
+            "selector": "a"
+          }
+        }
+      ]
+    },
+    {
+      "name": "new-product",
+      "caption": "Add a product with its category, ASIN and brand kit.",
+      "steps": [
+        {
+          "click": {
+            "text": "Add product"
+          }
+        }
+      ]
+    },
+    {
+      "name": "launch-video",
+      "caption": "Open a product, then its launch: review insights, conversion drivers and blockers, and the listing copy written from them.",
+      "alt": "A recording of Listing Studio: the cursor opens the Northlight Trail Bottle, opens its ready launch, and scrolls from the review insights past the conversion drivers to the listing bullets, description and backend keywords.",
+      "video": true,
+      "steps": [
+        {
+          "click": {
+            "text": "Northlight Trail Bottle 750 ml"
+          },
+          "seconds": 3
+        },
+        {
+          "click": {
+            "selector": "a[href*=\"/launches/\"]"
+          },
+          "seconds": 4
+        },
+        {
+          "scroll": {
+            "over": {
+              "x": 1000,
+              "y": 500
+            },
+            "by": 500
+          },
+          "seconds": 2
+        },
+        {
+          "scroll": {
+            "over": {
+              "x": 1000,
+              "y": 500
+            },
+            "by": 700
+          },
+          "seconds": 3
+        }
+      ]
+    }
+  ]
+}
