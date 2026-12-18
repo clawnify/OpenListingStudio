@@ -9,10 +9,11 @@
  * Every result is re-hosted in R2 so URLs are stable and same-origin.
  */
 import { putUpload, readUploadAsBase64DataUrl, rid } from "./uploads.js";
-import { DEFAULT_TEXT_MODEL } from "./ai.js";
+import { chatUrl, DEFAULT_TEXT_MODEL } from "./ai.js";
 
 export type ImageEnv = {
   OPENROUTER_API_KEY: string;
+  OPENROUTER_BASE_URL?: string;
   FAL_API_KEY?: string;
 };
 
@@ -99,7 +100,7 @@ export async function editImage(
   let lastError: Error | null = null;
   for (let attempt = 0; attempt < MAX_ATTEMPTS; attempt++) {
     try {
-      const res = await fetchWith5xxRetry("https://openrouter.ai/api/v1/chat/completions", {
+      const res = await fetchWith5xxRetry(chatUrl(env), {
         method: "POST",
         headers: {
           Authorization: `Bearer ${env.OPENROUTER_API_KEY}`,
@@ -208,7 +209,7 @@ export async function analyzeImage(
   const content: Array<Record<string, unknown>> = [];
   for (const u of params.imageUrls) content.push({ type: "image_url", image_url: { url: await resolveForProvider(u) } });
   content.push({ type: "text", text: params.prompt });
-  const res = await fetchWith5xxRetry("https://openrouter.ai/api/v1/chat/completions", {
+  const res = await fetchWith5xxRetry(chatUrl(env), {
     method: "POST",
     headers: {
       Authorization: `Bearer ${env.OPENROUTER_API_KEY}`,
