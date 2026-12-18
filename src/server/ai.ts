@@ -13,16 +13,22 @@
 import { LIMITS, type ListingCopy, validateListingCopy, enforceListingCopy } from "./amazon-limits.js";
 
 export const DEFAULT_TEXT_MODEL = "~anthropic/claude-sonnet-latest";
-const OPENROUTER_URL = "https://openrouter.ai/api/v1/chat/completions";
+
+/** The chat completions address. The platform sets OPENROUTER_BASE_URL to
+ *  OpenRouter's EU address when the workspace keeps its AI processing in the
+ *  EU; the fallback is for running outside Clawnify only. */
+export const chatUrl = (env: { OPENROUTER_BASE_URL?: string }) =>
+  `${(env.OPENROUTER_BASE_URL ?? "https://openrouter.ai/api/v1").replace(/\/+$/, "")}/chat/completions`;
 
 export type AiEnv = {
   OPENROUTER_API_KEY: string;
+  OPENROUTER_BASE_URL?: string;
   LISTING_MODEL?: string;
 };
 
 async function complete(env: AiEnv, system: string, user: string): Promise<string> {
   if (!env.OPENROUTER_API_KEY) throw new Error("OPENROUTER_API_KEY is not set");
-  const res = await fetch(OPENROUTER_URL, {
+  const res = await fetch(chatUrl(env), {
     method: "POST",
     headers: {
       Authorization: `Bearer ${env.OPENROUTER_API_KEY}`,
